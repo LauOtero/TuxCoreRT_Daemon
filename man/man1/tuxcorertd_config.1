@@ -1,0 +1,77 @@
+.TH TUXCORERTD-CONFIG 1 "2026-12-01" "TuxCoreRT Daemon Configuration" "1.0"
+.SH NOMBRE
+tuxcorertd_config \- Configuraci\302\263n del daemon TuxCoreRT
+.SH SINOPSIS
+\fBtuxcorertd\fR [-\fBc\fR] [-\fBf\fR] [-\fIarchivo_de_config\fR]
+.SH DESCRIPCI\ION
+Este documento describe las opciones de configuraci\302\263n disponibles para el daemon \fBtuxcorertd\fR. La configuraci\302\263n se puede proporcionar a trav\302\263s de un archivo de texto o mediante variables de entorno.
+.SH ARCHIVO DE CONFIGURACI\302\265N
+Si se especifica, el daemon leer\302\263 el archivo \fIarchivo_de_config\fR al iniciar. Si no se especifica, utiliza la configuraci\302\263n por defecto o las variables de entorno.
+.LP
+El archivo de configuraci\302\263n contienedirectivas una por l\303\251nea en el formato ``KEY = VALUE``:
+.TP
+\fBcpu_features_auto_detect = 1\fR
+Activar detecci\302\263n autom\302\263tica de features de CPU al inicio (por defecto: 1).
+.TP
+\fBisolate_kernel = 1\fR
+Aplicar aislamiento profundo del kernel al iniciar (por defecto: 1).
+.TP
+\fBresctrl_group = tuxcorert_rt\fR
+Nombre del grupo resctrl para particionamiento de caché L3.
+.TP
+\fBprofile = LOW_LATENCY\fR
+Perfil de optimizaci\302\263n a aplicar (LOW_LATENCY, POWER_SAVING, PERFORMANCE).
+.TP
+\fBdaemonize = 1\fR
+Daemonizar al iniciar (por defecto: 1).
+.TP
+\fBverbose = 0\fR
+Modo verboso (0 = off, 1 = on, por defecto: 0).
+.LP
+Tambi\302\263n se pueden establecer variables de entorno con el mismo nombre (may\302\263sculas, sin el prefijo ``cpu_features_'' etc):
+.RS
+.Example
+\fBexport TUXCORERTD_ISOLATE_KERNEL=1\fR
+\fBexport TUXCORERTD_PROFILE=POWER_SAVING\fR
+.RE
+.SH OPCIONES DE L\303\243NEA DE COMANDOS
+.TP
+\fB--config\fR \fIarchivo\fR
+Especificar archivo de configuraci\302\263n alternativo.
+.TP
+\fB--no-daemonize\fR
+No daemonizar al iniciar (sobreescribe valor de archivo de configuraci\302\263n).
+.TP
+\fB--verbose\fR
+Activar modo verboso por l\303\243nea de comandos.
+.SH EJEMPLOS
+.RS
+.Example
+# Iniciar con configuraci\302\263n personalizada
+.tuxcorertd --config /etc/tuxcorertd.conf
+.Example
+# Iniciar con perfilo de ahorro de energ\302\263a
+.tuxcorertd --profile POWER_SAVING
+.Example
+# Iniciar sin daemonizar (modo foreground para debugging)
+.tuxcorertd --foreground --no-daemonize
+.RE
+.SH ARCHIVOS
+.RS
+\fI/etc/tuxcorertd.conf\fR - archivo de configuraci\302\263n del sistema
+\fI~/.tuxcorertd.conf\fR - archivo de configuraci\302\263n del usuario
+\fI/tuxcorertd.conf\fR - configuraci\302\263n por defecto (buscado en rutas est\302\263ndar)
+.RE
+.SH VALOR DE RETORNO
+.TP
+\fB0\fR \-\ Carga de configuraci\302\263n exitosa
+.TP
+\fB1\fR \-\ Error: archivo de configuraci\302\263n no encontrado o sintaxis inv\302\263lida
+.TP
+\fB2\fR \-\ Caracter\302\263stica no compatible en esta versi\302\263n
+.SH AUTOR
+Configuraci\302\263n desarrollada por el proyecto TuxCoreRT
+.SH "VER TAMBI\302\263N"
+tuxcorertd (1), tuxcorertdctl (1)
+.PP
+Fecha: 2026-12-01 | Versi\303\251n: 1.0

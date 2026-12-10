@@ -1,0 +1,21 @@
+{
+    "files.autoSave": "afterDelay",
+    "markdown-preview-enhanced.d2Theme": 200,
+    "markdown-preview-enhanced.codeBlockTheme": "atom-dark.css",
+    "markdown-preview-enhanced.mermaidTheme": "dark",
+    "markdown-preview-enhanced.previewTheme": "github-dark.css",
+    "markdown-preview-enhanced.revealjsTheme": "night.css",
+    "markdown-mermaid.lightModeTheme": "dark",
+    "markdown-preview-enhanced.useVSCodeThemeForContextMenu": true,
+    "markdown-preview-enhanced.exportColorScheme": "auto",
+    "markdown-preview-enhanced.aiTranslationAutoUpdate": false,
+    "markdown-preview-enhanced.automaticallyShowPreviewOfMarkdownBeingEdited": false,
+    "markdown-preview-enhanced.enableExtendedTableSyntax": true,
+    "markdown-preview-enhanced.enableHTML5Embed": true,
+    "markdown-mermaid.languages": [
+
+        "mermaid"
+    ],
+    "cmake.sourceDirectory": "/mnt/netac/MI_MUNDO/PROYECTOS/KLIPPER/PROYECTOS/TuxedoRT-Mojo/libtuxrt_core"
+   
+}

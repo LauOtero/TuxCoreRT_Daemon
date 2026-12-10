@@ -1,0 +1,28 @@
+# Artefactos de compilación (CMake + Ninja/Make)
+/build/
+/build-*/
+/packages/
+
+# Objetos y bibliotecas
+*.o
+*.a
+*.so
+*.so.*
+*.dylib
+
+# Ficheros generados por CMake/CTest/CPack en el árbol de fuentes
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CTestTestfile.cmake
+CPackConfig.cmake
+CPackSourceConfig.cmake
+Testing/
+build.ninja
+rules.ninja
+.ninja_deps
+.ninja_log
+
+# Editores
+*.swp
+*~

@@ -1,0 +1,47 @@
+# =============================================================================
+# tuxcorertd.service — Unidad systemd del daemon tuxcorertd (Linux)
+# =============================================================================
+# El daemon se ejecuta en primer plano (--foreground) bajo la supervisión de
+# systemd. Requiere capacidades para reconfigurar el kernel de forma dinámica:
+#   - CAP_SYS_ADMIN : crear/particionar cgroups v2 (cpuset isolated)
+#   - CAP_SYS_NICE  : fijar scheduler/afinidad de IRQ y RT
+#   - CAP_IPC_LOCK  : mlock (perfil de baja latencia)
+#   - CAP_NET_ADMIN : mover la afinidad de IRQ (smp_affinity) con seguridad
+#
+# La configuración es EFÍMERA por diseño: el modelo de leases hace que, al
+# terminar el último cliente, el daemon restaure el kernel. Por eso no se
+# persiste ningún estado entre reinicios (Restart=on-failure es solo para
+# tolerar fallos del propio proceso).
+# =============================================================================
+[Unit]
+Description=Daemon de configuración dinámica de máximo rendimiento (TuxCoreRT)
+Documentation=man:tuxcorertd(8) file:///usr/share/doc/tuxcorertd/
+After=network.target local-fs.target
+DefaultDependencies=no
+
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/tuxcorertd --foreground --verbose 2
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=2s
+KillSignal=SIGTERM
+
+# Privilegios mínimos necesarios (no se ejecuta como root completo).
+AmbientCapabilities=CAP_SYS_ADMIN CAP_SYS_NICE CAP_IPC_LOCK CAP_NET_ADMIN
+CapabilityBoundingSet=CAP_SYS_ADMIN CAP_SYS_NICE CAP_IPC_LOCK CAP_NET_ADMIN
+NoNewPrivileges=false
+
+# El daemon escribe en /sys/fs/cgroup, /sys/devices y /proc/irq: no se pueden
+# aplicar sandbox de sistema de ficheros que bloquee esas rutas.
+ProtectSystem=false
+ProtectHome=true
+PrivateTmp=false
+
+# Socket de control en /run (creado por el daemon). RuntimeDirectory garantiza
+# que /run exista con los permisos correctos.
+RuntimeDirectory=tuxcorertd
+RuntimeDirectoryMode=0750
+
+[Install]
+WantedBy=multi-user.target

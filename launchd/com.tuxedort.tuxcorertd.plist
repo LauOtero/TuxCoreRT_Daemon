@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  com.tuxedort.tuxcorertd.plist — Agente launchd del daemon tuxcorertd (macOS).
+
+  Instalación (como root):
+    cp com.tuxedort.tuxcorertd.plist /Library/LaunchDaemons/
+    chown root:wheel /Library/LaunchDaemons/com.tuxedort.tuxcorertd.plist
+    launchctl load -w /Library/LaunchDaemons/com.tuxedort.tuxcorertd.plist
+
+  NOTA de plataforma: XNU no permite aislar núcleos como Linux (no hay cgroup
+  cpuset ni `isolcpus=`). En macOS el daemon arranca y responde al protocolo,
+  pero su backend degrada documentadamente a estado DEGRADED: la política de
+  tiempo real real (THREAD_TIME_CONSTRAINT_POLICY) la aplica el propio cliente
+  (libtuxwarp) en sus hilos. Por eso aquí se usan las rutas por defecto del
+  cliente (/var/run/tuxcorertd.sock).
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.tuxedort.tuxcorertd</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/local/sbin/tuxcorertd</string>
+        <string>--foreground</string>
+        <string>--verbose</string>
+        <string>2</string>
+    </array>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>KeepAlive</key>
+    <true/>
+
+    <key>StandardOutPath</key>
+    <string>/var/log/tuxcorertd.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>/var/log/tuxcorertd.log</string>
+
+    <key>ProcessType</key>
+    <string>Interactive</string>
+</dict>
+</plist>

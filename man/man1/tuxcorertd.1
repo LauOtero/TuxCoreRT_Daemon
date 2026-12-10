@@ -1,0 +1,122 @@
+.TH TUXCORERTD 1 "2026-12-01" "TuxCoreRT Daemon" "1.0"
+.SH NOMBRE
+tuxcorertd \- Daemon de tiempo real determinista con aislamiento de kernel y optimizaciones SIMD
+.SH SINOPSIS
+\fBtuxcorertd\fR [-\fBc\fR] [-\fBf\fR] [-\fBv\fR]
+.SH DESCRIPCI\ION
+\fBtuxcorertd\fR es un daemon de tiempo real determinista que proporciona:
+.IP \(bu 4
+Aislamiento profundo del kernel (RT throttling, workqueue restrictions, fixed P-states)
+.IP \(bu 4
+Particionado de caché L3 via Intel CAT/AMD QoS (resctrl subsystem)
+.IP \(bu 4
+Operaciones SIMD aceleradas (AVX2 en x86_64, NEON en ARM64) para bitboards de CPU
+.IP \(bu 4
+Telemetr\202os de cero-syscall via memoria compartida POSIX + seqlock
+.IP \(bu 4
+Auditor\202as de MSR SMI y sondas eBPF CO-RE
+.IP \(bu 4
+Diarios transaccionales de reversi\202n (journal.bin) para recuperaci\202n tras fallos
+.SH OPCIONES
+.TP
+\fB-c, --foreground\fR
+Ejecutar en primer plano (sin daemonizar)
+.TP
+\fB-f, --daemonize\fR
+Daemonizar al iniciar (por defecto)
+.TP
+\fB-v, --verbose\fR
+Modo verboso con logs de detecci\303\265n de features de CPU
+.TP
+\fB--version\fR
+Mostrar versi\303\251n del daemon
+.SH DETECCI\302\265N DE FEATURES DE CPU
+Al iniciar, el daemon detecta automaticalmente las features de hardware disponibles:
+.IP
+\- x86_64: Detecta AVX2 y AVX-512F mediante cpuid
+.IP
+\- ARM64: Detecta soporte NEON
+.IP
+\- RISC-V: Verifica extensi\302\251n V del vector
+.IP
+\- Apple Silicon: Detecta NEON y optimizaciones compatibles
+.LP
+Las features detectadas se registran en los logs iniciales:
+.RS
+.Example
+Features de CPU detectadas: 0x1
+Ruta vectorizada AVX2 activada para operaciones de bitboard
+.RS
+.SH CONFIGURACI\302\265N DEL KERNEL
+El daemon aplica los siguientes ajustes de aislamiento al inicio:
+.IP \(bu 4
+ governor: performance (o powersave seg\302\263n configuraci\302\263n)
+.IP \(bu 4
+sched_rt_runtime_us: -1 (throttling RT forzado)
+.IP \(bu 4
+cpu cpuset: Restricci\302\263n a CPUs exclusivas para tiempo real
+.IP \(bu 4
+IRQ affinity: Restricci\302\263n de interrupciones a CPUs de housekeeping
+.IP \(bu 4
+C-states: configuraci\302\263n de C-states para minimizar latencias
+.IP \(bu 4
+THP: Desactivado (transparent huge pages off)
+.SH PARTITIONAMIENTO DE CACH\302\269 L3 (RESCTRL)
+Si est\303\251 disponible (Intel CAT/AMD QoS), el daemon crea un grupo resctrl:
+.IP
+\- Grupo: /sys/fs/resctrl/tuxcorert_rt
+.IP
+\- Esquema L3: ways exclusivas para procesos RT
+.IP
+\- Verificaci\302\263n con: cat /sys/fs/resctrl/tuxcorertd/ways
+.SH TELEMETR\302\251S DE CERO-SYSAL L
+Usa memoria compartida POSIX + patron seqlock para cero overhead:
+.IP
+\- Ruta: /dev/shm/tuxcorertd_telemetry
+.IP
+\- Patr\302\263n: seq (par = consistente, odd = escritura)
+.IP
+\- Campos: state, active_leases, isolated_cpus, smi_count, irq_breaches
+.SH DIARIO TRANSACCIONAL DE REVERSI\302\263N
+.IP
+\- Ruta: /run/tuxcorertd/journal.bin
+.IP
+\- Contenido: Estado anterior de todas las configuraciones aplicadas
+.IP
+\- Propiedad: Crash-safe (restauraci\302\263n autom\302\263tica despu\302\263s de SIGKILL o corte de energ\302\263a)
+.SH ARCHIVOS
+.RS
+\fI/etc/tuxcorertd.conf\fR - archivo de configuraci\302\263n opcional
+\fI/run/tuxcorertd/journal.bin\fR - diario transaccional
+\fI/dev/shm/tuxcorertd_telemetry\fR - memoria compartida de telemetry
+\fI/sys/fs/resctrl/tuxcorertd/\fR - group resctrl (si disponible)
+.RE
+.SH ERRORES
+.TP
+\fBTUXCORERTD_E_NOTSUP\fR
+Funcionalidad no disponible en la plataforma
+.TP
+\fBTUXCORERTD_E_PERM\fR
+Permiso denegado (requiere privilegios de root para aislamiento kernel)
+.TP
+\fBTUXCORERTD_E_IO\fR
+Error de E/S en operaciones de resctrl o MSR
+.SH VER MÍS
+.TP
+\fBtuxcorertd\fR \fB--version\fR
+.TP
+\fBtuxcorertdctl\fR \fBstatus\fR
+.TP
+\fBtuxcorertdctl\fR \fBbench\fR
+.TP
+\fBtuxcorertdctl\fR \fBdeep\fR
+.TP
+\fBtuxcorertdctl\fR \fBaudit\fR
+.TP
+\fBtuxcorertdctl\fR \fBos\fR
+.SH AUTOR
+Desarrollado por el proyecto TuxCoreRT
+.SH "VER TAMBI\302\263N"
+tuxcorertdctl (1), resctrl (5), cpuset (7)
+.PP
+Fecha: 2026-12-01 | Versi\303\251n: 1.0

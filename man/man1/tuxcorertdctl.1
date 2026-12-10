@@ -1,0 +1,123 @@
+.TH TUXCORERTDCTL 1 "2026-12-01" "TuxCoreRT Control Utility" "1.0"
+.SH NOMBRE
+tuxcorertdctl \- Utilidad de l\303\243nea de comandos para controlar el daemon tuxcorertd
+.SH SINOPSIS
+\fBtuxcorertdctl\fR [-\fBc\fR] \fIcomando\fR [-\fBv\fR]
+.SH DESCRIPCI\ION
+\fBtuxcorertdctl\fR es la utilidad de l\303\243nea de comandos para interactuar con el daemon \fBtuxcorertd\fR. Proporciona comandos para consultar el estado, ejecutar benchmarks, verificar aislamiento y auditar el sistema.
+.SH COMANDOS
+.TP
+\fBstatus\fR
+Mostrar estado actual del daemon incluyendo:
+.IP \(bu 4
+Features de CPU detectadas (cpu_features)
+.IP \(bu 4
+Perfil activo
+.IP \(bu 4
+N\263mero de CPUs con perfil aplicado
+.IP \(bu 4
+Estado de aislamiento (OK/DEGRADED/OFF)
+.IP \(bu 4
+RT throttling status (sched_rt_runtime_us)
+.TP
+\fBdeep\fR
+Mostrar detalles completos de aislamiento profundo:
+.IP \(bu 4
+Estado del kernel aplicado
+.IP \(bu 4
+Perfil activo
+.IP \(bu 4
+\268ndices de CPUs con perfil
+.IP \(bu 4
+Resumen legible de todas las mejoras activadas
+.TP
+\fBbench\fR
+Ejecutar benchmark de rendimiento y mostrar m\303\251tricas:
+.IP \(bu 4
+Throughput de operaciones de bitboard (SIMD vs scalar)
+.IP \(bu 4
+Tasa de brechas SMI (smi_breaches_rate)
+.IP \(bu 4
+Utilizaci\302\263n de caché L3 (cache_l3_utilization)
+.IP \(bu 4
+Latencia IRQ (irq_latency_ns)
+.IP \(bu 4
+Runtime sched RT (sched_runtime_us)
+.TP
+\fBaudit\fR
+Mostrar informe de auditor\302\263as SMI y MSR:
+.IP \(bu 4
+N\263mero de lecturas MSR realizadas (smi_count)
+.IP \(bu 4
+N\263mero de brechas SMI detectadas (smi_breaches)
+.IP \(bu 4
+\202ltimo timestamp de brecha (last_breach_timestamp)
+.TP
+\fBisolation\fR
+Mostrar estado detallado de aislamiento de kernel:
+.IP \(bu 4
+Throttling RT activo
+.IP \(bu 4
+Restricciones de workqueue
+.IP \(bu 4
+Estados de C-states
+.IP \(bu 4
+Configuraci\302\263n de NIC tuning
+.TP
+\fBjournal\fR
+Mostrar estado del diario transaccional:
+.IP \(bu 4
+Existencia de /run/tuxcorertd/journal.bin
+.IP \(bu 4
+Tama\302\263o en bytes
+.IP \(bu 4
+\201ltima grabaci\302\263n autom\302\263tica
+.TP
+\fBfeatures\fR
+Mostrar features de CPU detectadas en tiempo de ejecuci\302\263n.
+.TP
+\fBhelp\fR o \fB--help\fR
+Mostrar esta ayuda y salir.
+.SH OPCIONES GLOBALES
+.TP
+\fB-c, --foreground\fR
+Conectar con daemon en modo primer plano
+.TP
+\fB-v, --verbose\fR
+Modo verboso con logs detallados
+.TP
+\fB--json\fR
+Mostrar salida en formato JSON
+.SH EJEMPLOS
+.RS
+.Example
+# Verificar estado del daemon
+.tuxcorertdctl status
+.Example
+# Ejecutar benchmark de rendimiento
+.tuxcorertdctl bench
+.Example
+# Verificar detalles de aislamiento profundo
+.tuxcorertdctl deep
+.Example
+# Auditar MSR SMI
+.tuxcorertdctl audit
+.Example
+# Mostrar features de CPU detectadas
+.tuxcorertdctl features
+.RE
+.SH VALOR DE RETORNO
+.TP
+\fB0\fR \-\ Operaci\302\263n exitosa
+.TP
+\fB1\fR \-\ Error de comando desconocido
+.TP
+\fB2\fR \-\ Daemon no est\303\251 en funcionamiento
+.TP
+\fB3\fR \-\ Funcionalidad no soportada en esta plataforma
+.SH AUTOR
+Comando desarrollado por el proyecto TuxCoreRT
+.SH "VER TAMBI\302\263N"
+tuxcorertd (1), resctrl (5), cpuset (7), msr (4)
+.PP
+Fecha: 2026-12-01 | Versi\303\251n: 1.0

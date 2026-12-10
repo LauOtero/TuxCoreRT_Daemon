@@ -1,0 +1,101 @@
+.TH TUXCORERTD-PROTO 1 "2026-12-01" "TuxCoreRT Protocol Commands" "1.0"
+.SH NOMBRE
+tuxcorertd_proto \- Protocolo de comandos del daemon TuxCoreRT
+.SH SINOPSIS
+Comandos disponibles a trav\302\263s de la utilidad \fBtuxcorertdctl\fR o la API del daemon.
+.SH COMANDOS DEL PROTOCOLO
+.TP
+\fBDEEP\fR (CMD\_DEEP)
+Solicitar estado de aislamiento profundo al daemon.
+.IP
+Respuesta: TUXCORERTD_RSP_DEEP con estado detallado.
+.IP
+Campos: state, profile, n_cpus, cpus[], text, seq.
+.TP
+\fBBENCH\fR (CMD\_BENCH)
+Solicitar métricas de rendimiento en tiempo real.
+.IP
+Respuesta: TUXCORERTD_RSP_BENCH con medidores completos.
+.IP
+Campos: state, profile, n_cpus, cpus[], text, seq, cpu_features, bench{}.
+.TP
+\fBAUDIT\fR (CMD\_AUDIT)
+Solicitar informe de auditorías SMI y MSR.
+.IP
+Respuesta: información de brechas de SMI, count de lecturas.
+.TP
+\fBISOLATION\fR (CMD\_ISOLATION)
+Solicitar estado detallado de aislamiento de kernel.
+.IP
+Respuesta: configuraciones aplicadas, throttling status, etc.
+.TP
+\fBJOURNAL\fR (CMD\_JOURNAL)
+Solicitar estado del diario transaccional.
+.IP
+Respuesta: existencia, tamaño, última grabación.
+.TP
+\fBPROFILE\fR (CMD\_PROFILE)
+Solicitar perfil activo y configuración actual.
+.IP
+Respuesta: perfil, CPUs aplicadas, settings.
+.TP
+\fBOS\fR (CMD\_OS_CAPABILITIES)
+Solicitar capacidades del sistema operativo.
+.IP
+Respuesta: TUXCORERTD_RSP_OS_CAPABILITIES con información del SO.
+.IP
+Campos: os_id, os_version_major, os_version_minor, supported_features, compatibility_level, limitations.
+.SH CMD_AVAILABLE_COMMANDS (TUXCORERTD_CMD_AVAILABLE_COMMANDS)
+Solicitar lista filtrada de comandos compatibles con el entorno detectado.
+.IP
+El daemon filtra automáticamente los comandos no compatibles con la arquitectura
+y sistema operativo actual, ocultando aquellos que requieren características
+no disponibles (p. ej., throttling RT en kernel normal, QoS en Linux sin soporte).
+.IP
+Respuesta: TUXCORERTD_RSP_STATUS con texto legible listando los comandos disponibles.
+.IP
+Campos: state, profile, text (lista de comandos), seq.
+.IP
+Ejemplo de salida: "Comandos disponibles (7): HELLO, ACQUIRE, RELEASE, STATUS, PING, QUERY, COREINFO"
+.SH FORMATO DE RESPUESTA
+Todas las respuestas incluyen:
+.IP \(bu 4
+\fIstate\fR: Estado actual (OK, DEGRADED, OFF)
+.IP \(bu 4
+\fIprofile\fR: Perfil activo
+.IP \(bu 4
+\fIcpu_features\fR: Máscara de features de CPU detectadas (0x1 = AVX2, 0x4 = NEON, etc.)
+.IP \(bu 4
+\fIseq\fR: N\263mero de leases activos
+.SH PLATAFORMAS SOPORTADAS
+.TP
+\fIlinux-x86_64\fR
+Soporte completo: AVX2, resctrl, RT throttling completo.
+.TP
+\fIlinux-arm64\fR
+Soporte NEON, resctrl limitado, RT throttling básico.
+.TP
+\fIlinux-riscv64\fR
+Soporte escalar optimizado, funcionalidades dependientes de HW.
+.TP
+\fIapple-x86_64\fR
+Soporte AVX2/NEON compatibles, restricciones de macOS.
+.TP
+\fIapple-arm64\fR
+Soporte NEON, aceleraci\302\263n de Apple Silicon.
+.SH ERRORES COMUNES
+.TP
+\fBTUXCORERTD_E_NOTSUP\fR
+Comando o funcionalidad no disponible en la plataforma.
+.TP
+\fBTUXCORERTD_E_PERM\fR
+Requiere privilegios de root para operaciones de aislamiento.
+.TP
+\fBTUXCORERTD_E_BUSY\fR
+Daemon ocupado procesando otra petici\302\263n.
+.SH AUTOR
+Protocolo desarrollado por el proyecto TuxCoreRT
+.SH "VER TAMBI\302\263N"
+tuxcorertd (1), tuxcorertdctl (1), PROTOCOLO.md
+.PP
+Fecha: 2026-12-01 | Versi\303\251n: 1.0
